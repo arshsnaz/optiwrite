@@ -28,7 +28,7 @@ This repository documents the architecture, feature set, and engineering decisio
 | SEO optimization requires multiple tools (keyword research, readability, meta tags) | **SEO Optimizer Pro** consolidates LSI keywords, structure, meta tags, and readability into one pass |
 | Writers can't tell if their "humanized" content will pass detection tools | **AI Detection Verifier** runs multi-factor analysis before publishing |
 | Publishing to multiple platforms means repeating the same manual steps | **Publishing Integrations** push to WordPress, Medium, and Dev.to — individually or in one batch call |
-| SaaS products need tiered access and metering from day one | Built-in **usage limits, plan gating, and Stripe billing** from the first release |
+| SaaS products need tiered access and metering from day one | Built-in **usage limits, plan gating, and Razorpay billing** from the first release |
 
 ---
 
@@ -68,7 +68,7 @@ One-click distribution once content is ready:
 ### 6. Subscription & Usage Management
 - **Free plan**: 10 articles/month, 20 humanizations/month, 30 SEO analyses/month
 - **Pro plan ($49/month)**: unlimited operations across every feature above
-- Stripe-backed billing with webhook handling for plan changes, and a `UsageLimitService` that enforces metering server-side (not just hidden in the UI) so limits can't be bypassed by direct API calls
+- Razorpay-backed billing with webhook handling for plan changes, and a `UsageLimitService` that enforces metering server-side (not just hidden in the UI) so limits can't be bypassed by direct API calls
 
 ### 7. Authentication & Account Security
 JWT-based auth with refresh-token support, bcrypt password hashing, and role/plan-aware route protection so Pro-only endpoints reject Free-tier requests at the service layer, not just the UI layer.
@@ -99,7 +99,7 @@ flowchart LR
     end
 
     DB[(MySQL 8.0)]
-    Stripe[[Stripe API]]
+    Razorpay[[Razorpay API]]
     OpenAI[[OpenAI API]]
     WP[[WordPress REST API]]
     Medium[[Medium API]]
@@ -114,7 +114,7 @@ flowchart LR
 
     ContentSvc --> OpenAI
     SeoSvc --> OpenAI
-    Sub --> Stripe
+    Sub --> Razorpay
     PubSvc --> WP
     PubSvc --> Medium
     PubSvc --> DevTo
@@ -139,11 +139,11 @@ flowchart LR
 
 | Layer | Technology | Why |
 |---|---|---|
-| Backend | Spring Boot 3.2 / Java 17 | Mature ecosystem for JWT security, transactional service layers, and Stripe/webhook handling |
+| Backend | Spring Boot 3.2 / Java 17 | Mature ecosystem for JWT security, transactional service layers, and Razorpay/webhook handling |
 | Frontend | React 18 + Hooks | Component-driven dashboard with clean state management, no external state library needed at this scale |
 | Database | MySQL 8.0 | Relational integrity for subscriptions, usage counters, and user data |
 | Auth | JWT (access + refresh) | Stateless auth that scales horizontally without sticky sessions |
-| Payments | Stripe API | Industry-standard subscription billing with webhook-driven plan sync |
+| Payments | Razorpay API | Reliable subscription billing with webhook-driven plan sync, widely used across Indian and global markets |
 | AI | OpenAI API | Powers generation, humanization, and SEO keyword/meta suggestions |
 | Containerization | Docker | Consistent local/prod parity |
 | Orchestration | Kubernetes | Horizontal Pod Autoscaling for both frontend and backend under load |
@@ -198,7 +198,7 @@ Every Pro-tier group exposes its own `check-access` endpoint — a deliberate pa
 - CORS explicitly configured rather than left permissive
 - Non-root container users in all Docker images
 - Kubernetes NetworkPolicy to restrict inter-pod traffic
-- Secrets (JWT signing key, Stripe keys, OpenAI key, DB credentials) managed outside source control via environment/secret injection
+- Secrets (JWT signing key, Razorpay keys, OpenAI key, DB credentials) managed outside source control via environment/secret injection
 
 ---
 
@@ -225,7 +225,7 @@ Every Pro-tier group exposes its own `check-access` endpoint — a deliberate pa
 - ✅ Baseline + Pro SEO analysis
 - ✅ AI Detection Verification
 - ✅ Multi-platform publishing (WordPress, Medium, Dev.to)
-- ✅ Stripe subscription billing & usage metering
+- ✅ Razorpay subscription billing & usage metering
 
 **Planned (v1.1+)**
 - [ ] Team collaboration & shared workspaces
