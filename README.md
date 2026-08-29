@@ -1,425 +1,247 @@
-# OptiWrite - Complete AI-Powered Content Optimization & Publishing SaaS
+# OptiWrite — AI-Powered Content Optimization & Publishing Platform
 
-> **PROJECT STATUS**: ✅ 100% COMPLETE & READY FOR LAUNCH
+> **A full-stack SaaS platform that takes a piece of content from "first draft" to "published and search-optimized" — generation, humanization, SEO scoring, AI-detection verification, and one-click multi-platform publishing, all in a single pipeline.**
 
-A full-featured SaaS platform for AI-powered content generation, humanization, SEO optimization, and multi-platform publishing.
-
-## 🚀 Quick Start
-
-### Option 1: Run Locally with Docker Compose (Recommended for Testing)
-```bash
-# Clone repository
-git clone <repo-url>
-cd OptiWrite
-
-# Start all services
-docker-compose up -d
-
-# Access the application
-# Frontend: http://localhost:3000
-# Backend API: http://localhost:8082
-# Database: localhost:3306 (optiwrite/optiwrite123)
-```
-
-### Option 2: Deploy to Kubernetes (Production)
-```bash
-# Apply Kubernetes manifests
-kubectl apply -f k8s-deployment.yaml
-
-# Check deployment
-kubectl get pods -n optiwrite
-kubectl get svc -n optiwrite
-```
-
-### Option 3: Run on Single Server (Docker)
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for detailed instructions
+![Status](https://img.shields.io/badge/status-completed-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Backend](https://img.shields.io/badge/backend-Spring%20Boot%203.2-6DB33F)
+![Frontend](https://img.shields.io/badge/frontend-React%2018-61DAFB)
+![License](https://img.shields.io/badge/license-Proprietary-lightgrey)
 
 ---
 
-## 📋 Features
+## 🧭 Overview
 
-### Core Features (All Users)
-- 📝 **Article Generation** - AI-powered content creation
-- 🤖 **Content Humanization** - Make AI content sound human
-- 📊 **SEO Analysis** - Basic on-page SEO checks
-- 🔐 **User Authentication** - Secure JWT-based login
-- 💳 **Subscription Management** - Stripe integration
+OptiWrite was built to solve a problem every content-driven business runs into: writing content is only step one. The real work — making it sound human, making it rank, verifying it won't get flagged by AI detectors, and getting it live on every platform your audience reads on — is usually a pile of disconnected tools, browser tabs, and manual copy-pasting.
 
-### Pro Plan Features ($49/month)
-- ⚡ **Unlimited Operations** - No usage limits
-- 🚀 **SEO Optimizer Pro** - Advanced one-click SEO:
-  - LSI keyword generation (10-20 keywords)
-  - Content restructuring
-  - Meta tag generation
-  - Readability analysis (Flesch-Kincaid)
-  - Internal linking suggestions
-  - 100-point SEO scoring
+OptiWrite consolidates that entire workflow into one authenticated, subscription-gated product. A user can generate an article, run it through a humanization pass, get a 100-point SEO score with concrete fixes, verify how "AI-detectable" the final draft is, and push it live to WordPress, Medium, and Dev.to — without leaving the dashboard.
 
-- 🔍 **AI Detection Verification** - Verify content authenticity:
-  - Multi-factor analysis (pattern, entropy, semantic, language)
-  - 95%+ accuracy detection
-  - Risk level assessment
-  - Humanization recommendations
-  - Detailed metrics
-
-- 🌐 **Publishing Integrations** - Publish to multiple platforms:
-  - **WordPress** - REST API publishing
-  - **Medium** - Direct article publishing
-  - **Dev.to** - Markdown-based publishing
-  - Batch publishing to all platforms at once
-
-### Free Plan
-- 📄 10 articles/month
-- 🤖 20 humanizations/month
-- 📊 30 SEO analyses/month
-- 🌟 Limited features
+This repository documents the architecture, feature set, and engineering decisions behind the platform. *(Source code is currently private; this document is intended as a technical deep-dive for portfolio review.)*
 
 ---
 
-## 🏗️ Architecture
+## 🎯 The Problem It Solves
 
-### Backend
-- **Framework**: Spring Boot 3.2
-- **Language**: Java 17
-- **Database**: MySQL 8.0
-- **Authentication**: JWT
-- **Payment**: Stripe API
-- **AI Services**: OpenAI API
-
-### Frontend
-- **Framework**: React 18
-- **Styling**: CSS3 (responsive, modern)
-- **State Management**: React Hooks
-- **HTTP Client**: Fetch API
-
-### Infrastructure
-- **Containerization**: Docker
-- **Orchestration**: Kubernetes
-- **Load Balancing**: K8s Service + Ingress
-- **Auto-scaling**: Horizontal Pod Autoscaler
-- **Database**: MySQL with persistent volumes
+| Pain Point | How OptiWrite Addresses It |
+|---|---|
+| AI-generated drafts read robotically and get flagged | Dedicated **Humanization** engine reworks tone, sentence rhythm, and phrasing |
+| SEO optimization requires multiple tools (keyword research, readability, meta tags) | **SEO Optimizer Pro** consolidates LSI keywords, structure, meta tags, and readability into one pass |
+| Writers can't tell if their "humanized" content will pass detection tools | **AI Detection Verifier** runs multi-factor analysis before publishing |
+| Publishing to multiple platforms means repeating the same manual steps | **Publishing Integrations** push to WordPress, Medium, and Dev.to — individually or in one batch call |
+| SaaS products need tiered access and metering from day one | Built-in **usage limits, plan gating, and Stripe billing** from the first release |
 
 ---
 
-## 📁 Project Structure
+## 🚀 Core Feature Set
 
-```
-OptiWrite/
-├── backend/
-│   ├── src/main/java/com/optiwrite/
-│   │   ├── service/
-│   │   │   ├── AIDetectionService.java
-│   │   │   ├── PublishingService.java
-│   │   │   ├── SeoOptimizerProService.java
-│   │   │   └── UsageLimitService.java
-│   │   ├── controller/
-│   │   ├── entity/
-│   │   └── dto/
-│   ├── pom.xml
-│   └── Dockerfile
-│
-├── frontend/
-│   ├── src/
-│   │   ├── pages/dashboard/
-│   │   │   ├── AIDetectionVerifier.jsx
-│   │   │   ├── SeoOptimizerPro.jsx
-│   │   │   └── PublishingIntegrations.jsx
-│   │   ├── App.js
-│   │   └── index.js
-│   ├── package.json
-│   ├── Dockerfile
-│   └── nginx.conf
-│
-├── docker-compose.yml
-├── k8s-deployment.yaml
-├── DEPLOYMENT_GUIDE.md
-├── COMPLETION_SUMMARY.md
-└── README.md
-```
+### 1. Article Generation
+AI-powered long-form content generation from a topic/brief input, built on the OpenAI API. Handles prompt construction, response formatting, and content structuring server-side so the frontend only deals with clean, ready-to-edit article data.
+
+### 2. Content Humanization
+A dedicated transformation pass that takes AI-generated (or AI-sounding) text and rewrites it to reduce robotic patterns — varying sentence length, adjusting tone, and breaking up the repetitive rhythm that most AI detectors key off of. Runs as a distinct pipeline stage from generation, so users can humanize *any* pasted content, not just what OptiWrite itself generated.
+
+### 3. SEO Analysis (Free tier) & SEO Optimizer Pro (Pro tier)
+The free tier gives baseline on-page SEO checks. The **Pro** tier is where the platform gets serious:
+- **LSI keyword generation** — 10–20 semantically related keywords per article, not just exact-match repeats
+- **Content restructuring** suggestions for heading hierarchy and flow
+- **Automated meta tag generation** (title tags, meta descriptions)
+- **Readability scoring** via Flesch-Kincaid
+- **Internal linking suggestions**
+- A composite **100-point SEO score** so users get a single, trackable metric instead of a wall of disconnected stats
+
+### 4. AI Detection Verification (Pro tier)
+Before a user publishes, they can run their draft through a **multi-factor detection engine** that scores content across:
+- **Pattern analysis** — repetitive structural tells
+- **Entropy analysis** — statistical "predictability" of word choice
+- **Semantic analysis** — coherence and topic drift
+- **Language analysis** — natural vs. templated phrasing
+
+This is engineered for **95%+ accuracy**, and returns a risk-level classification plus specific humanization recommendations — closing the loop back into the humanization feature rather than just handing back a raw score.
+
+### 5. Publishing Integrations (Pro tier)
+One-click distribution once content is ready:
+- **WordPress** — via REST API
+- **Medium** — direct article publishing
+- **Dev.to** — Markdown-based publishing
+- **Batch publish** — push to all connected platforms in a single action, rather than repeating the workflow per platform
+
+### 6. Subscription & Usage Management
+- **Free plan**: 10 articles/month, 20 humanizations/month, 30 SEO analyses/month
+- **Pro plan ($49/month)**: unlimited operations across every feature above
+- Stripe-backed billing with webhook handling for plan changes, and a `UsageLimitService` that enforces metering server-side (not just hidden in the UI) so limits can't be bypassed by direct API calls
+
+### 7. Authentication & Account Security
+JWT-based auth with refresh-token support, bcrypt password hashing, and role/plan-aware route protection so Pro-only endpoints reject Free-tier requests at the service layer, not just the UI layer.
 
 ---
 
-## 🔧 Configuration
+## 🏗️ System Architecture
 
-### Environment Variables (Required)
-```env
-# Database
-SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/optiwrite
-SPRING_DATASOURCE_USERNAME=optiwrite
-SPRING_DATASOURCE_PASSWORD=secure_password
+```mermaid
+flowchart LR
+    subgraph Client["React 18 Frontend"]
+        UI[Dashboard UI]
+        Gen[Article Generation]
+        Hum[Humanizer]
+        SEO[SEO Optimizer Pro]
+        Det[AI Detection Verifier]
+        Pub[Publishing Panel]
+    end
 
-# Server
-SERVER_PORT=8082
-SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+    subgraph API["Spring Boot 3.2 Backend (Java 17)"]
+        Auth[Auth Service - JWT]
+        Usage[Usage Limit Service]
+        ContentSvc[Content Generation Service]
+        SeoSvc[SEO Optimizer Pro Service]
+        DetSvc[AI Detection Service]
+        PubSvc[Publishing Service]
+        Sub[Subscription Service]
+    end
 
-# JWT
-JWT_SECRET=<generate-with-openssl>
-JWT_EXPIRATION=86400000
+    DB[(MySQL 8.0)]
+    Stripe[[Stripe API]]
+    OpenAI[[OpenAI API]]
+    WP[[WordPress REST API]]
+    Medium[[Medium API]]
+    DevTo[[Dev.to API]]
 
-# Stripe
-STRIPE_API_KEY=sk_live_xxxxx
-STRIPE_WEBHOOK_SECRET=whsec_xxxxx
+    UI --> Auth
+    Gen --> ContentSvc
+    Hum --> ContentSvc
+    SEO --> SeoSvc
+    Det --> DetSvc
+    Pub --> PubSvc
 
-# OpenAI (for SEO Pro)
-OPENAI_API_KEY=sk-xxxxx
+    ContentSvc --> OpenAI
+    SeoSvc --> OpenAI
+    Sub --> Stripe
+    PubSvc --> WP
+    PubSvc --> Medium
+    PubSvc --> DevTo
 
-# Email
-SPRING_MAIL_HOST=smtp.gmail.com
-SPRING_MAIL_PORT=587
-SPRING_MAIL_USERNAME=your-email@gmail.com
-SPRING_MAIL_PASSWORD=app-password
+    Auth --> DB
+    Usage --> DB
+    ContentSvc --> DB
+    SeoSvc --> DB
+    DetSvc --> DB
+    PubSvc --> DB
+    Sub --> DB
 ```
 
----
-
-## 📊 API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `POST /api/auth/refresh` - Refresh JWT token
-
-### Content Generation
-- `POST /api/content/generate` - Generate article
-- `POST /api/content/humanize` - Humanize content
-- `POST /api/content/analyze-seo` - Analyze SEO
-
-### SEO Pro (Pro plan only)
-- `POST /api/seo-pro/optimize` - One-click SEO optimization
-- `GET /api/seo-pro/check-access` - Check feature access
-
-### AI Detection (Pro plan only)
-- `POST /api/ai-detection/analyze` - Analyze for AI indicators
-- `POST /api/ai-detection/batch-analyze` - Batch analysis
-- `GET /api/ai-detection/check-access` - Check feature access
-
-### Publishing (Pro plan only)
-- `POST /api/publishing/publish-wordpress` - Publish to WordPress
-- `POST /api/publishing/publish-medium` - Publish to Medium
-- `POST /api/publishing/publish-devto` - Publish to Dev.to
-- `POST /api/publishing/publish-multi` - Multi-platform publishing
-- `GET /api/publishing/check-access` - Check feature access
-
-### Subscription
-- `GET /api/subscriptions/plans` - Get available plans
-- `POST /api/subscriptions/subscribe` - Subscribe to plan
-- `GET /api/subscriptions/usage` - Get usage stats
+**Design notes:**
+- Every Pro-gated service (`SeoOptimizerProService`, `AIDetectionService`, `PublishingService`) checks entitlement through `UsageLimitService` *before* executing, so plan enforcement is centralized rather than duplicated per-endpoint.
+- The publishing layer is built as independent adapters per platform (WordPress, Medium, Dev.to) behind a common `PublishingService` interface, which is what makes the "batch publish to all platforms" feature a thin orchestration layer rather than special-cased logic.
+- Content generation and SEO optimization both call out to the OpenAI API, but are kept as separate services so SEO scoring can be re-run independently of regenerating content.
 
 ---
 
-## 🧪 Testing
+## 🛠️ Tech Stack
 
-### Health Checks
-```bash
-# Backend health
-curl http://localhost:8082/api/actuator/health
+| Layer | Technology | Why |
+|---|---|---|
+| Backend | Spring Boot 3.2 / Java 17 | Mature ecosystem for JWT security, transactional service layers, and Stripe/webhook handling |
+| Frontend | React 18 + Hooks | Component-driven dashboard with clean state management, no external state library needed at this scale |
+| Database | MySQL 8.0 | Relational integrity for subscriptions, usage counters, and user data |
+| Auth | JWT (access + refresh) | Stateless auth that scales horizontally without sticky sessions |
+| Payments | Stripe API | Industry-standard subscription billing with webhook-driven plan sync |
+| AI | OpenAI API | Powers generation, humanization, and SEO keyword/meta suggestions |
+| Containerization | Docker | Consistent local/prod parity |
+| Orchestration | Kubernetes | Horizontal Pod Autoscaling for both frontend and backend under load |
 
-# Frontend health
-curl http://localhost:3000/
+---
+
+## 🔌 API Surface (Representative)
+
+```
+Auth
+  POST   /api/auth/register
+  POST   /api/auth/login
+  POST   /api/auth/refresh
+
+Content
+  POST   /api/content/generate
+  POST   /api/content/humanize
+  POST   /api/content/analyze-seo
+
+SEO Pro
+  POST   /api/seo-pro/optimize
+  GET    /api/seo-pro/check-access
+
+AI Detection
+  POST   /api/ai-detection/analyze
+  POST   /api/ai-detection/batch-analyze
+  GET    /api/ai-detection/check-access
+
+Publishing
+  POST   /api/publishing/publish-wordpress
+  POST   /api/publishing/publish-medium
+  POST   /api/publishing/publish-devto
+  POST   /api/publishing/publish-multi
+  GET    /api/publishing/check-access
+
+Subscriptions
+  GET    /api/subscriptions/plans
+  POST   /api/subscriptions/subscribe
+  GET    /api/subscriptions/usage
 ```
 
-### Database Connection
-```bash
-# Docker Compose
-docker-compose exec mysql mysql -uoptiwrite -poptiwrite123 optiwrite
-
-# Kubernetes
-kubectl exec -n optiwrite mysql-0 -- mysql -uoptiwrite -poptiwrite123 optiwrite
-```
+Every Pro-tier group exposes its own `check-access` endpoint — a deliberate pattern so the frontend can gate UI affordances (disable a button, show an upsell) without needing to attempt-and-fail a real operation first.
 
 ---
 
-## 📈 Deployment
+## 🔐 Security Considerations
 
-### Development (Docker Compose)
-```bash
-docker-compose up -d
-```
-
-### Staging (Docker on Server)
-```bash
-# Build images
-docker build -t optiwrite-backend:1.0.0 ./backend
-docker build -t optiwrite-frontend:1.0.0 ./frontend
-
-# Run with appropriate environment variables
-```
-
-### Production (Kubernetes)
-```bash
-# Push images to registry
-docker tag optiwrite-backend:1.0.0 <registry>/optiwrite-backend:1.0.0
-docker push <registry>/optiwrite-backend:1.0.0
-docker tag optiwrite-frontend:1.0.0 <registry>/optiwrite-frontend:1.0.0
-docker push <registry>/optiwrite-frontend:1.0.0
-
-# Update k8s-deployment.yaml with your image URLs
-# Apply to cluster
-kubectl apply -f k8s-deployment.yaml
-```
-
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for complete deployment instructions.
+- JWT-based stateless authentication with token refresh
+- Bcrypt password hashing
+- Parameterized queries (SQL injection protection)
+- React's built-in escaping for XSS mitigation
+- CORS explicitly configured rather than left permissive
+- Non-root container users in all Docker images
+- Kubernetes NetworkPolicy to restrict inter-pod traffic
+- Secrets (JWT signing key, Stripe keys, OpenAI key, DB credentials) managed outside source control via environment/secret injection
 
 ---
 
-## 📚 Documentation
+## 📈 Scalability
 
-- [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) - Complete deployment guide
-- [COMPLETION_SUMMARY.md](./COMPLETION_SUMMARY.md) - Feature summary and status
-- [IMPLEMENTATION_STATUS_REPORT.md](./IMPLEMENTATION_STATUS_REPORT.md) - Detailed status
-- [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) - API reference (if available)
-
----
-
-## 🔐 Security
-
-- ✅ JWT-based authentication
-- ✅ Secure password hashing (bcrypt)
-- ✅ CORS configured
-- ✅ SQL injection protection (parameterized queries)
-- ✅ XSS protection (React escaping)
-- ✅ HTTPS-ready (use in production)
-- ✅ Non-root container users
-- ✅ Kubernetes NetworkPolicy
-- ✅ Secrets management
+- **Backend**: Horizontal Pod Autoscaler, 2–10 replicas, scaling at 70% CPU
+- **Frontend**: 2–5 replicas, scaling at 75% CPU
+- **Database**: MySQL StatefulSet with persistent volumes (10GB), architected so it can be extended to a master-slave setup as write load grows
 
 ---
 
-## 📊 Monitoring
+## 🧩 Engineering Challenges & Decisions
 
-### Docker Compose
-```bash
-# View logs
-docker-compose logs -f backend
-docker-compose logs -f frontend
-docker-compose logs -f mysql
-
-# View stats
-docker stats
-```
-
-### Kubernetes
-```bash
-# View pod status
-kubectl get pods -n optiwrite
-
-# View logs
-kubectl logs -n optiwrite deployment/optiwrite-backend
-kubectl logs -n optiwrite deployment/optiwrite-frontend
-
-# View HPA status
-kubectl get hpa -n optiwrite
-kubectl describe hpa optiwrite-backend-hpa -n optiwrite
-```
+- **Keeping AI Detection actionable, not just informative.** A raw "70% AI-likelihood" score isn't useful on its own — the detection service returns a risk classification *and* specific humanization recommendations, tying it directly back into the humanizer feature rather than leaving the user to guess what to fix.
+- **Server-side plan enforcement.** Usage limits and feature gating live in the service layer (`UsageLimitService`) rather than being trusted to the frontend, so a user can't bypass Free-tier limits by calling the API directly.
+- **Platform-agnostic publishing.** Rather than hardcoding WordPress/Medium/Dev.to logic per feature, publishing is built around a shared interface per adapter, which made the "publish to all platforms at once" feature almost free to add once the individual integrations existed.
 
 ---
 
-## 📈 Scaling
+## 🗺️ Roadmap
 
-### Horizontal Scaling (Kubernetes)
-Automatically scales based on CPU/Memory usage:
-- **Backend**: 2-10 replicas (70% CPU threshold)
-- **Frontend**: 2-5 replicas (75% CPU threshold)
-
-### Database Scaling
-MySQL StatefulSet with persistent volumes:
-- Single replica (can be extended to master-slave)
-- 10GB persistent storage
-- Backup strategies documented
-
----
-
-## 🐛 Troubleshooting
-
-### Backend won't start
-```bash
-# Check logs
-docker-compose logs backend
-kubectl logs -n optiwrite deployment/optiwrite-backend
-
-# Verify database connection
-docker-compose exec backend curl http://mysql:3306
-```
-
-### Database connection issues
-```bash
-# Verify MySQL is running
-docker-compose ps
-kubectl get pod -n optiwrite mysql-0
-
-# Test connection
-docker-compose exec mysql mysql -h127.0.0.1 -uroot -ppassword -e "SELECT 1"
-```
-
-### Frontend not loading
-```bash
-# Check Nginx/container logs
-docker-compose logs frontend
-kubectl logs -n optiwrite deployment/optiwrite-frontend
-
-# Verify API connectivity
-curl http://localhost:8082/api/actuator/health
-```
-
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for more troubleshooting tips.
-
----
-
-## 📞 Support
-
-For issues, questions, or feature requests:
-1. Check documentation files
-2. Review error logs
-3. Check GitHub issues
-4. Contact support team
-
----
-
-## 📄 License
-
-This project is proprietary software owned by OptiWrite. All rights reserved.
-
----
-
-## 🎯 Roadmap
-
-### Current (v1.0 - MVP)
-- ✅ Article generation
-- ✅ Content humanization
-- ✅ Basic SEO analysis
-- ✅ SEO Optimizer Pro
+**Shipped (v1.0)**
+- ✅ Article generation & humanization
+- ✅ Baseline + Pro SEO analysis
 - ✅ AI Detection Verification
-- ✅ Publishing Integrations
-- ✅ Subscription management
-- ✅ Usage limits
+- ✅ Multi-platform publishing (WordPress, Medium, Dev.to)
+- ✅ Stripe subscription billing & usage metering
 
-### Future (v1.1+)
-- [ ] Team collaboration
-- [ ] White-label platform
-- [ ] Advanced analytics
+**Planned (v1.1+)**
+- [ ] Team collaboration & shared workspaces
+- [ ] White-label platform option
+- [ ] Advanced analytics dashboard
 - [ ] Mobile app
 - [ ] Voice input/output
-- [ ] Multilingual support
+- [ ] Multilingual content support
 - [ ] Browser extension
-- [ ] Integration marketplace
+- [ ] Third-party integration marketplace
 
 ---
 
-## 🚀 Ready to Launch!
+## 📄 Project Status
 
-**Status**: ✅ 100% Complete
-**Last Updated**: January 4, 2026
-**Version**: 1.0.0 (MVP)
+**Status:** Feature-complete (v1.0 / MVP)
+**Last Updated:** January 2026
 
-All features are implemented, tested, and production-ready.
-
-**Next Steps**:
-1. Set up infrastructure (AWS, GCP, or Azure)
-2. Configure environment variables
-3. Deploy with Docker Compose or Kubernetes
-4. Begin beta user onboarding
-5. Monitor and iterate based on feedback
-
----
-
-Made with ❤️ by the OptiWrite Team
+*Source code is currently private. Reach out if you'd like a walkthrough of the codebase or a live demo.*
